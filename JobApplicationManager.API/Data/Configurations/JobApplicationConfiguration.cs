@@ -1,4 +1,5 @@
-﻿using JobApplicationManager.API.Data.Entities;
+using JobApplicationManager.API.Data.Entities;
+using JobApplicationManager.API.Data.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -21,6 +22,10 @@ public class JobApplicationConfiguration : IEntityTypeConfiguration<JobApplicati
         builder.Property(x => x.Status)
             .IsRequired()
             .HasMaxLength(50);
+
+        builder.Property(x => x.ApplicationQuality)
+            .IsRequired()
+            .HasDefaultValue(ApplicationQuality.Unrated);
 
         builder.Property(x => x.Notes)
             .HasMaxLength(2000);

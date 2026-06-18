@@ -1,4 +1,4 @@
-﻿using JobApplicationManager.API.Data.Context;
+using JobApplicationManager.API.Data.Context;
 using JobApplicationManager.API.Data.Entities;
 using JobApplicationManager.API.Features.Applications.DTOs;
 using JobApplicationManager.API.Features.Applications.Interfaces;
@@ -29,6 +29,7 @@ public class JobApplicationService : IJobApplicationService
             RoleTitle = request.RoleTitle,
             Notes = request.Notes,
             Status = string.IsNullOrWhiteSpace(request.Status) ? "Draft" : request.Status,
+            ApplicationQuality = request.ApplicationQuality,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -88,6 +89,7 @@ public class JobApplicationService : IJobApplicationService
                 CompanyName = x.CompanyName,
                 RoleTitle = x.RoleTitle,
                 Status = x.Status,
+                ApplicationQuality = x.ApplicationQuality,
                 Notes = x.Notes,
                 CreatedAt = x.CreatedAt,
                 UpdatedAt = x.UpdatedAt
@@ -116,6 +118,11 @@ public class JobApplicationService : IJobApplicationService
         var statusChanged = !string.Equals(application.Status, newStatus, StringComparison.Ordinal);
 
         application.Status = newStatus;
+        if (request.ApplicationQuality.HasValue)
+        {
+            application.ApplicationQuality = request.ApplicationQuality.Value;
+        }
+
         application.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
@@ -157,6 +164,7 @@ public class JobApplicationService : IJobApplicationService
             CompanyName = entity.CompanyName,
             RoleTitle = entity.RoleTitle,
             Status = entity.Status,
+            ApplicationQuality = entity.ApplicationQuality,
             Notes = entity.Notes,
             CreatedAt = entity.CreatedAt,
             UpdatedAt = entity.UpdatedAt
