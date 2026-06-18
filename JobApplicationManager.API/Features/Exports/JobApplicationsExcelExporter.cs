@@ -42,7 +42,7 @@ public static class JobApplicationsExcelExporter
         writer.WriteStartElement("worksheet", SpreadsheetNamespace);
 
         writer.WriteStartElement("dimension");
-        writer.WriteAttributeString("ref", $"A1:G{rowCount}");
+        writer.WriteAttributeString("ref", $"A1:H{rowCount}");
         writer.WriteEndElement();
 
         writer.WriteStartElement("sheetViews");
@@ -74,7 +74,7 @@ public static class JobApplicationsExcelExporter
         writer.WriteEndElement();
 
         writer.WriteStartElement("autoFilter");
-        writer.WriteAttributeString("ref", $"A1:G{rowCount}");
+        writer.WriteAttributeString("ref", $"A1:H{rowCount}");
         writer.WriteEndElement();
 
         writer.WriteStartElement("pageMargins");
@@ -92,7 +92,7 @@ public static class JobApplicationsExcelExporter
 
     private static void WriteColumns(XmlWriter writer)
     {
-        var widths = new[] { 10, 28, 30, 18, 60, 24, 24 };
+        var widths = new[] { 10, 28, 30, 18, 20, 60, 24, 24 };
 
         writer.WriteStartElement("cols");
         for (var i = 0; i < widths.Length; i++)
@@ -112,15 +112,16 @@ public static class JobApplicationsExcelExporter
     {
         writer.WriteStartElement("row");
         writer.WriteAttributeString("r", "1");
-        writer.WriteAttributeString("spans", "1:7");
+        writer.WriteAttributeString("spans", "1:8");
 
         WriteInlineStringCell(writer, 1, 1, "Id", isHeader: true);
         WriteInlineStringCell(writer, 1, 2, "Company", isHeader: true);
         WriteInlineStringCell(writer, 1, 3, "Role", isHeader: true);
         WriteInlineStringCell(writer, 1, 4, "Status", isHeader: true);
-        WriteInlineStringCell(writer, 1, 5, "Notes", isHeader: true);
-        WriteInlineStringCell(writer, 1, 6, "Created At (UTC)", isHeader: true);
-        WriteInlineStringCell(writer, 1, 7, "Updated At (UTC)", isHeader: true);
+        WriteInlineStringCell(writer, 1, 5, "Application Quality", isHeader: true);
+        WriteInlineStringCell(writer, 1, 6, "Notes", isHeader: true);
+        WriteInlineStringCell(writer, 1, 7, "Created At (UTC)", isHeader: true);
+        WriteInlineStringCell(writer, 1, 8, "Updated At (UTC)", isHeader: true);
 
         writer.WriteEndElement();
     }
@@ -129,15 +130,16 @@ public static class JobApplicationsExcelExporter
     {
         writer.WriteStartElement("row");
         writer.WriteAttributeString("r", rowIndex.ToString(CultureInfo.InvariantCulture));
-        writer.WriteAttributeString("spans", "1:7");
+        writer.WriteAttributeString("spans", "1:8");
 
         WriteNumberCell(writer, rowIndex, 1, application.Id);
         WriteInlineStringCell(writer, rowIndex, 2, application.CompanyName);
         WriteInlineStringCell(writer, rowIndex, 3, application.RoleTitle);
         WriteInlineStringCell(writer, rowIndex, 4, application.Status);
-        WriteInlineStringCell(writer, rowIndex, 5, application.Notes ?? string.Empty);
-        WriteInlineStringCell(writer, rowIndex, 6, FormatDateTime(application.CreatedAt));
-        WriteInlineStringCell(writer, rowIndex, 7, application.UpdatedAt is null ? string.Empty : FormatDateTime(application.UpdatedAt.Value));
+        WriteInlineStringCell(writer, rowIndex, 5, application.ApplicationQuality.ToString());
+        WriteInlineStringCell(writer, rowIndex, 6, application.Notes ?? string.Empty);
+        WriteInlineStringCell(writer, rowIndex, 7, FormatDateTime(application.CreatedAt));
+        WriteInlineStringCell(writer, rowIndex, 8, application.UpdatedAt is null ? string.Empty : FormatDateTime(application.UpdatedAt.Value));
 
         writer.WriteEndElement();
     }

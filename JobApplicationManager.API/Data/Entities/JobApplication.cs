@@ -1,4 +1,6 @@
-﻿namespace JobApplicationManager.API.Data.Entities;
+using JobApplicationManager.API.Data.Enums;
+
+namespace JobApplicationManager.API.Data.Entities;
 
 public class JobApplication
 {
@@ -9,6 +11,7 @@ public class JobApplication
     public string CompanyName { get; set; } = string.Empty;
     public string RoleTitle { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
+    public ApplicationQuality ApplicationQuality { get; set; } = ApplicationQuality.Unrated;
     public string? Notes { get; set; }
 
     public ICollection<ApplicationEmail> ApplicationEmails { get; set; } = new List<ApplicationEmail>();
