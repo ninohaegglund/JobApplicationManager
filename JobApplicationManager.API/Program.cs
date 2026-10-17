@@ -10,6 +10,10 @@ using JobApplicationManager.API.Features.CvDocuments.Interfaces;
 using JobApplicationManager.API.Features.CvDocuments.Services;
 using JobApplicationManager.API.Features.Notifications.Interfaces;
 using JobApplicationManager.API.Features.Notifications.Services;
+using JobApplicationManager.API.Features.Jobs.Interfaces;
+using JobApplicationManager.API.Features.Jobs.Services;
+using JobApplicationManager.API.Features.SavedJobs.Interfaces;
+using JobApplicationManager.API.Features.SavedJobs.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
@@ -27,6 +31,17 @@ builder.Services.AddScoped<IApplicationEmailService, ApplicationEmailService>();
 builder.Services.AddScoped<ICalendarEventService, CalendarEventService>();
 builder.Services.AddScoped<ICvDocumentService, CvDocumentService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<ISavedJobService, SavedJobService>();
+builder.Services.Configure<JobSearchApiOptions>(builder.Configuration.GetSection("JobSearchApi"));
+builder.Services.AddHttpClient<IJobSearchService, JobSearchService>((serviceProvider, client) =>
+{
+    var options = serviceProvider
+        .GetRequiredService<Microsoft.Extensions.Options.IOptions<JobSearchApiOptions>>()
+        .Value;
+
+    client.BaseAddress = new Uri(options.BaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
 
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAuthorization();

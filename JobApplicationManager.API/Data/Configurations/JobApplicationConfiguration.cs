@@ -30,6 +30,21 @@ public class JobApplicationConfiguration : IEntityTypeConfiguration<JobApplicati
         builder.Property(x => x.Notes)
             .HasMaxLength(2000);
 
+        builder.Property(x => x.ExternalJobId)
+            .HasMaxLength(100);
+
+        builder.Property(x => x.SourceUrl)
+            .HasMaxLength(1000);
+
+        builder.Property(x => x.ApplicationUrl)
+            .HasMaxLength(1000);
+
+        builder.Property(x => x.Description)
+            .HasColumnType("nvarchar(max)");
+
+        builder.Property(x => x.Location)
+            .HasMaxLength(300);
+
         builder.Property(x => x.CreatedAt)
             .IsRequired();
 

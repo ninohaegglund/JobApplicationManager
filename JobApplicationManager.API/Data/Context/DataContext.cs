@@ -15,6 +15,7 @@ public class DataContext : DbContext
     public DbSet<CalendarEvent> CalendarEvents => Set<CalendarEvent>();
     public DbSet<ApplicationEmail> ApplicationEmails => Set<ApplicationEmail>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<SavedJob> SavedJobs => Set<SavedJob>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

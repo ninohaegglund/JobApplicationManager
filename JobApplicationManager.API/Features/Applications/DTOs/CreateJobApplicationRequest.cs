@@ -17,4 +17,15 @@ public class CreateJobApplicationRequest
     public ApplicationQuality ApplicationQuality { get; set; } = ApplicationQuality.Unrated;
     [MaxLength(2000)]
     public string? Notes { get; set; }
+    [MaxLength(100)]
+    public string? ExternalJobId { get; set; }
+    [MaxLength(1000)]
+    public string? SourceUrl { get; set; }
+    [MaxLength(1000)]
+    public string? ApplicationUrl { get; set; }
+    public string? Description { get; set; }
+    [MaxLength(300)]
+    public string? Location { get; set; }
+    public DateTimeOffset? PublishedAt { get; set; }
+    public DateTimeOffset? ApplicationDeadline { get; set; }
 }

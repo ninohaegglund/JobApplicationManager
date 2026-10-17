@@ -28,6 +28,13 @@ public class JobApplicationService : IJobApplicationService
             CompanyName = request.CompanyName,
             RoleTitle = request.RoleTitle,
             Notes = request.Notes,
+            ExternalJobId = request.ExternalJobId,
+            SourceUrl = request.SourceUrl,
+            ApplicationUrl = request.ApplicationUrl,
+            Description = request.Description,
+            Location = request.Location,
+            PublishedAt = request.PublishedAt,
+            ApplicationDeadline = request.ApplicationDeadline,
             Status = string.IsNullOrWhiteSpace(request.Status) ? "Draft" : request.Status,
             ApplicationQuality = request.ApplicationQuality,
             CreatedAt = DateTime.UtcNow
@@ -91,6 +98,13 @@ public class JobApplicationService : IJobApplicationService
                 Status = x.Status,
                 ApplicationQuality = x.ApplicationQuality,
                 Notes = x.Notes,
+                ExternalJobId = x.ExternalJobId,
+                SourceUrl = x.SourceUrl,
+                ApplicationUrl = x.ApplicationUrl,
+                Description = x.Description,
+                Location = x.Location,
+                PublishedAt = x.PublishedAt,
+                ApplicationDeadline = x.ApplicationDeadline,
                 CreatedAt = x.CreatedAt,
                 UpdatedAt = x.UpdatedAt
             })
@@ -166,6 +180,13 @@ public class JobApplicationService : IJobApplicationService
             Status = entity.Status,
             ApplicationQuality = entity.ApplicationQuality,
             Notes = entity.Notes,
+            ExternalJobId = entity.ExternalJobId,
+            SourceUrl = entity.SourceUrl,
+            ApplicationUrl = entity.ApplicationUrl,
+            Description = entity.Description,
+            Location = entity.Location,
+            PublishedAt = entity.PublishedAt,
+            ApplicationDeadline = entity.ApplicationDeadline,
             CreatedAt = entity.CreatedAt,
             UpdatedAt = entity.UpdatedAt
         };
