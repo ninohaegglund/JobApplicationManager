@@ -9,5 +9,6 @@ public interface IJobApplicationService
     Task<JobApplicationResponse?> GetByIdAsync(Guid userId, int id);
     Task<JobApplicationsExportFile> ExportToExcelAsync(Guid userId);
     Task<bool> UpdateStatusAsync(Guid userId, int id, UpdateApplicationStatusRequest request);
+    Task<bool> UpdateNotesAsync(Guid userId, int id, UpdateApplicationNotesRequest request);
     Task<bool> DeleteAsync(Guid userId, int id);
 }

@@ -81,6 +81,21 @@ public class JobApplicationsController : ControllerBase
         return NoContent();
     }
 
+    [HttpPatch("{id:int}/notes")]
+    public async Task<IActionResult> UpdateNotes(int id, [FromBody] UpdateApplicationNotesRequest request)
+    {
+        var userId = GetUserId();
+
+        var updated = await _jobApplicationService.UpdateNotesAsync(userId, id, request);
+
+        if (!updated)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
+
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

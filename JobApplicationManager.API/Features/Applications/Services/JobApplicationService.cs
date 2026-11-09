@@ -154,6 +154,24 @@ public class JobApplicationService : IJobApplicationService
         return true;
     }
 
+    public async Task<bool> UpdateNotesAsync(Guid userId, int id, UpdateApplicationNotesRequest request)
+    {
+        var application = await _context.JobApplications
+            .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId);
+
+        if (application is null)
+        {
+            return false;
+        }
+
+        application.Notes = request.Notes;
+        application.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
     public async Task<bool> DeleteAsync(Guid userId, int id)
     {
         var application = await _context.JobApplications
