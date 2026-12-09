@@ -14,12 +14,16 @@ using JobApplicationManager.API.Features.Jobs.Interfaces;
 using JobApplicationManager.API.Features.Jobs.Services;
 using JobApplicationManager.API.Features.SavedJobs.Interfaces;
 using JobApplicationManager.API.Features.SavedJobs.Services;
+using JobApplicationManager.API.Features.Profile.Services;
+using JobApplicationManager.API.Features.Profile.Interfaces;
+using JobApplicationManager.API.Features.Profile;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddMemoryCache();
 
 builder.Services.AddOpenApi();
 
@@ -32,6 +36,13 @@ builder.Services.AddScoped<ICalendarEventService, CalendarEventService>();
 builder.Services.AddScoped<ICvDocumentService, CvDocumentService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<ISavedJobService, SavedJobService>();
+builder.Services.Configure<GeminiOptions>(options =>
+{
+    builder.Configuration.GetSection("Gemini").Bind(options);
+    options.ApiKey = builder.Configuration["Gemini:ApiKey"] ?? builder.Configuration["GEMINI_API_KEY"];
+});
+builder.Services.AddScoped<IGeminiJobAdvisorService, GeminiJobAdvisorService>();
+builder.Services.AddScoped<IUserSkillProfileService, UserSkillProfileService>();
 builder.Services.Configure<JobSearchApiOptions>(builder.Configuration.GetSection("JobSearchApi"));
 builder.Services.AddHttpClient<IJobSearchService, JobSearchService>((serviceProvider, client) =>
 {

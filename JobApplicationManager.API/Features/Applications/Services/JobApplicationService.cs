@@ -46,6 +46,41 @@ public class JobApplicationService : IJobApplicationService
         return MapToResponse(entity);
     }
 
+    public async Task<bool> UpdateAsync(Guid userId, int id, CreateJobApplicationRequest request)
+    {
+        var application = await _context.JobApplications
+            .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId);
+        if (application is null) return false;
+
+        var nextStatus = string.IsNullOrWhiteSpace(request.Status) ? "Draft" : request.Status.Trim();
+        var statusChanged = !string.Equals(application.Status, nextStatus, StringComparison.Ordinal);
+        application.CompanyName = request.CompanyName.Trim();
+        application.RoleTitle = request.RoleTitle.Trim();
+        application.Status = nextStatus;
+        application.ApplicationQuality = request.ApplicationQuality;
+        application.Notes = request.Notes;
+        application.ExternalJobId = NullIfWhiteSpace(request.ExternalJobId);
+        application.SourceUrl = NullIfWhiteSpace(request.SourceUrl);
+        application.ApplicationUrl = NullIfWhiteSpace(request.ApplicationUrl);
+        application.Description = NullIfWhiteSpace(request.Description);
+        application.Location = NullIfWhiteSpace(request.Location);
+        application.PublishedAt = request.PublishedAt;
+        application.ApplicationDeadline = request.ApplicationDeadline;
+        application.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+        if (statusChanged)
+        {
+            await _notificationService.CreateApplicationUpdatedAsync(
+                userId,
+                application.Id,
+                application.CompanyName,
+                application.RoleTitle,
+                application.Status);
+        }
+        return true;
+    }
+
     public async Task<List<JobApplicationResponse>> GetAllForUserAsync(Guid userId, string? search = null)
     {
         var query = _context.JobApplications
@@ -209,4 +244,7 @@ public class JobApplicationService : IJobApplicationService
             UpdatedAt = entity.UpdatedAt
         };
     }
+
+    private static string? NullIfWhiteSpace(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

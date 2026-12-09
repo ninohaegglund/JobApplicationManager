@@ -16,6 +16,7 @@ public class DataContext : DbContext
     public DbSet<ApplicationEmail> ApplicationEmails => Set<ApplicationEmail>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<SavedJob> SavedJobs => Set<SavedJob>();
+    public DbSet<UserSkillProfile> UserSkillProfiles => Set<UserSkillProfile>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

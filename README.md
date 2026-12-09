@@ -154,6 +154,24 @@ Example:
 
 Do not commit sensitive values such as connection strings, API keys, or secrets to the repository.
 
+### Gemini CV import and job advisor
+
+The API reads the Gemini API key from ASP.NET Core user-secrets (Gemini:ApiKey) or the GEMINI_API_KEY environment variable. The default model is gemini-3.5-flash-lite.
+
+From the API project directory, set the key for local development:
+
+    dotnet user-secrets set "Gemini:ApiKey" "<key>"
+
+The PDF skill importer extracts text locally and removes common contact details before sending the remaining text to Gemini. If no key is configured or Gemini is unavailable, the importer and job advisor return a deterministic keyword based draft. Imported profile data is returned for review and is not saved until the profile endpoint is updated.
+
+Apply the skills profile migration with:
+
+    dotnet ef database update --project JobApplicationManager.API
+
+Run backend tests with:
+
+    dotnet test JobApplicationManager.Tests
+
 ## Possible Application Statuses
 
 Example statuses that can be used in the application:

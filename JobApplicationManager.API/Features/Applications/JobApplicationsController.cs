@@ -31,6 +31,13 @@ public class JobApplicationsController : ControllerBase
             createdApplication);
     }
 
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, [FromBody] CreateJobApplicationRequest request)
+    {
+        var updated = await _jobApplicationService.UpdateAsync(GetUserId(), id, request);
+        return updated ? NoContent() : NotFound();
+    }
+
     [HttpGet]
     public async Task<ActionResult<List<JobApplicationResponse>>> GetAll([FromQuery] string? search)
     {
