@@ -169,6 +169,35 @@ namespace JobApplicationManager.API.Migrations
                     b.ToTable("CvDocuments");
                 });
 
+            modelBuilder.Entity("JobApplicationManager.API.Data.Entities.DashboardInsightCache", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ResponseJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StatsProfileHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("DashboardInsightCaches");
+                });
+
             modelBuilder.Entity("JobApplicationManager.API.Data.Entities.JobApplication", b =>
                 {
                     b.Property<int>("Id")

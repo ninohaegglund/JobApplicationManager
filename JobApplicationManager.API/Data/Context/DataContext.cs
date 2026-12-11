@@ -17,6 +17,7 @@ public class DataContext : DbContext
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<SavedJob> SavedJobs => Set<SavedJob>();
     public DbSet<UserSkillProfile> UserSkillProfiles => Set<UserSkillProfile>();
+    public DbSet<DashboardInsightCache> DashboardInsightCaches => Set<DashboardInsightCache>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using JobApplicationManager.API.Features.Jobs.DTOs;
 using JobApplicationManager.API.Features.Jobs.Interfaces;
@@ -164,9 +165,11 @@ public class JobSearchService : IJobSearchService
             .Cast<JobSearchResult>()
             .ToList();
 
+        mappedJobs = SeniorityScoring.FilterSeniorListings(mappedJobs, request.ExcludeSenior).ToList();
+
         return new JobTechSearchResult
         {
-            Total = payload.Total?.Value ?? mappedJobs.Count,
+            Total = request.ExcludeSenior ? mappedJobs.Count : payload.Total?.Value ?? mappedJobs.Count,
             Jobs = mappedJobs
         };
     }
@@ -282,6 +285,18 @@ public class JobSearchService : IJobSearchService
             reasons.Add("Publicerad senaste veckan");
         }
 
+        var experienceRequired = ad.ExperienceRequired.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null
+            ? string.Empty
+            : ad.ExperienceRequired.ToString();
+        var seniorFlagged = SeniorityScoring.IsSeniorFlagged(ad.Headline, description, experienceRequired);
+        var juniorFriendly = new[] { ad.Headline, description, experienceRequired }
+            .Any(text => SeniorityScoring.HasJuniorSignal(text));
+        score = SeniorityScoring.AdjustScore(score, seniorFlagged, request.UserHasSeniorExperience, juniorFriendly);
+        if (seniorFlagged && !request.UserHasSeniorExperience)
+            reasons.Add(SeniorityScoring.SeniorReason);
+        if (juniorFriendly)
+            reasons.Add("Passar junior/nyexaminerad");
+
         return new JobSearchResult
         {
             Id = ad.Id ?? string.Empty,
@@ -300,8 +315,9 @@ public class JobSearchService : IJobSearchService
             ApplicationDeadline = ad.ApplicationDeadline,
             WebpageUrl = ad.WebpageUrl,
             ApplicationUrl = ad.ApplicationDetails?.Url,
-            MatchScore = Math.Max(score, 0),
-            MatchReasons = reasons
+            MatchScore = score,
+            MatchReasons = reasons,
+            IsSeniorFlagged = seniorFlagged
         };
     }
 
@@ -413,6 +429,9 @@ public class JobSearchService : IJobSearchService
 
         [JsonPropertyName("conditions")]
         public string? Conditions { get; set; }
+
+        [JsonPropertyName("experience_required")]
+        public JsonElement ExperienceRequired { get; set; }
 
         [JsonPropertyName("employer")]
         public JobTechEmployer? Employer { get; set; }

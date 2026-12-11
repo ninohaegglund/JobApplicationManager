@@ -1,6 +1,7 @@
 using JobApplicationManager.API.Features.Jobs.DTOs;
 using JobApplicationManager.API.Features.Jobs.Interfaces;
 using JobApplicationManager.API.Features.Jobs.Services;
+using JobApplicationManager.API.Features.Profile.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,10 +13,12 @@ namespace JobApplicationManager.API.Features.Jobs;
 public class JobsController : ControllerBase
 {
     private readonly IJobSearchService _jobSearchService;
+    private readonly IUserSkillProfileService _profileService;
 
-    public JobsController(IJobSearchService jobSearchService)
+    public JobsController(IJobSearchService jobSearchService, IUserSkillProfileService profileService)
     {
         _jobSearchService = jobSearchService;
+        _profileService = profileService;
     }
 
     [HttpGet("search")]
@@ -40,6 +43,9 @@ public class JobsController : ControllerBase
 
         try
         {
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? User.FindFirst("sub")?.Value;
+            if (Guid.TryParse(userIdClaim, out var userId))
+                request.UserHasSeniorExperience = SeniorityScoring.ProfileIndicatesSeniorExperience(await _profileService.GetAsync(userId));
             var result = await _jobSearchService.SearchAsync(request, cancellationToken);
             return Ok(result);
         }

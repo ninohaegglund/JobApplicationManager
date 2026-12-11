@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Google.GenAI;
 using Google.GenAI.Types;
+using JobApplicationManager.API.Features.Dashboard.DTOs;
 using JobApplicationManager.API.Features.Profile.DTOs;
 using JobApplicationManager.API.Features.Profile.Interfaces;
 using Microsoft.Extensions.Caching.Memory;
@@ -15,6 +16,7 @@ public class GeminiJobAdvisorService : IGeminiJobAdvisorService
 {
     private const string ProfileSchema = """{"type":"object","properties":{"headline":{"type":"string"},"targetRoles":{"type":"array","items":{"type":"string"}},"technicalSkills":{"type":"array","items":{"type":"string"}},"projectsAndExperience":{"type":"string"},"languages":{"type":"array","items":{"type":"string"}}},"required":["headline","targetRoles","technicalSkills","projectsAndExperience","languages"]}""";
     private const string AnalysisSchema = """{"type":"object","properties":{"matchSummary":{"type":"string"},"matchingSkills":{"type":"array","items":{"type":"string"}},"missingOrGapSkills":{"type":"array","items":{"type":"string"}},"talkingPoints":{"type":"array","items":{"type":"string"}},"interviewQuestions":{"type":"array","items":{"type":"string"}}},"required":["matchSummary","matchingSkills","missingOrGapSkills","talkingPoints","interviewQuestions"]}""";
+    private const string InsightsSchema = """{"type":"object","properties":{"pipelineSummary":{"type":"string"},"insights":{"type":"array","items":{"type":"object","properties":{"category":{"type":"string"},"title":{"type":"string"},"advice":{"type":"string"}},"required":["category","title","advice"]}},"isAiGenerated":{"type":"boolean"}},"required":["pipelineSummary","insights","isAiGenerated"]}""";
     private static readonly string[] Keywords = ["C#", ".NET", "ASP.NET Core", "SQL", "SQL Server", "Entity Framework", "JavaScript", "TypeScript", "React", "Angular", "Azure", "AWS", "Docker", "Kubernetes", "Git", "REST API", "HTML", "CSS", "Python", "Java", "Agile", "CI/CD", "LINQ", "Redis", "PostgreSQL", "MongoDB"];
     private readonly GeminiOptions _options;
     private readonly IMemoryCache _cache;
@@ -60,6 +62,48 @@ public class GeminiJobAdvisorService : IGeminiJobAdvisorService
         }
         _cache.Set(key, result, TimeSpan.FromMinutes(15));
         return result;
+    }
+
+    public async Task<DashboardInsightsDto> GenerateDashboardInsightsAsync(DashboardInsightsInputDto input, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(_options.ApiKey)) return FallbackDashboardInsights(input);
+        try
+        {
+            var safeInput = JsonSerializer.Serialize(input);
+            var prompt = "Give realistic, constructive job-search coaching from these aggregated non-identifying metrics and scrubbed skills profile. Do not infer identity or contact details. Return JSON with pipelineSummary (2-3 sentences evaluating momentum) and exactly 3 actionable insights with category, title, advice. Cover search strategy, follow-ups, and profile positioning across the three items, tailoring advice to actual counts and listed technical skills. Input:\n" + safeInput;
+            var result = JsonSerializer.Deserialize<DashboardInsightsDto>(await GenerateJsonAsync(prompt, InsightsSchema, cancellationToken), JsonOptions);
+            if (result is null || string.IsNullOrWhiteSpace(result.PipelineSummary) || result.Insights.Count != 3)
+                return FallbackDashboardInsights(input);
+            result.IsAiGenerated = true;
+            return result;
+        }
+        catch
+        {
+            return FallbackDashboardInsights(input);
+        }
+    }
+
+    public static DashboardInsightsDto FallbackDashboardInsights(DashboardInsightsInputDto input)
+    {
+        var counts = input.StatusCounts;
+        int Count(string status) => counts.TryGetValue(status, out var value) ? value : 0;
+        var applied = Count("Applied");
+        var interviews = Count("Interview");
+        var recent = input.ApplicationsLast7Days;
+        var roles = input.Profile.TargetRoles.FirstOrDefault() ?? "your target roles";
+        var stack = input.Profile.TechnicalSkills.Take(3).ToArray();
+        var stackText = stack.Length == 0 ? "your strongest technical skills" : string.Join(", ", stack);
+        return new DashboardInsightsDto
+        {
+            PipelineSummary = $"Your tracked pipeline has {applied} applied application(s), {interviews} interview(s), and {Count("Offer")} offer(s). You logged {recent} application(s) in the last 7 days; use that recent activity and the next response cycle to judge momentum rather than application volume alone.",
+            Insights =
+            [
+                new() { Category = "Search strategy", Title = "Focus each search batch", Advice = $"Target {roles} roles where {stackText} appear in the core requirements, and save a short list of role specific keywords before applying." },
+                new() { Category = "Follow-up", Title = "Keep follow-ups timely", Advice = $"You have {applied} application(s) marked Applied and {interviews} marked Interview. Set a follow-up reminder for applications with no response after about a week, and update each status when you hear back." },
+                new() { Category = "Profile positioning", Title = "Make your evidence easy to scan", Advice = $"Lead your profile with a concrete project or result using {stackText}; connect it directly to the roles you are targeting and keep the skills consistent across your CV and applications." }
+            ],
+            IsAiGenerated = false
+        };
     }
 
     private async Task<string> GenerateJsonAsync(string prompt, string schema, CancellationToken cancellationToken)

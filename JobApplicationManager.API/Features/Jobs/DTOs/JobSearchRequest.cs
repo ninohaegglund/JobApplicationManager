@@ -11,6 +11,9 @@ public class JobSearchRequest
     public bool? Remote { get; set; }
     public string? Sort { get; set; } = "pubdate-desc";
     public string? PublishedAfter { get; set; }
+    public bool ExcludeSenior { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool UserHasSeniorExperience { get; set; }
     public int Offset { get; set; } = 0;
     public int Limit { get; set; } = 10;
 }

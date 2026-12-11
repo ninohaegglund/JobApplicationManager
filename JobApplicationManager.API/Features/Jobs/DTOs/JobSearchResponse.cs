@@ -27,4 +27,6 @@ public class JobSearchResult
     public string? ApplicationUrl { get; set; }
     public int MatchScore { get; set; }
     public IReadOnlyCollection<string> MatchReasons { get; set; } = Array.Empty<string>();
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsSeniorFlagged { get; set; }
 }
